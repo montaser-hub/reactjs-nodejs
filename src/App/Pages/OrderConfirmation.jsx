@@ -16,37 +16,32 @@ const OrderConfirmation = () => {
   const dispatch = useDispatch();
 
 
+  // PayPal returns with ?token=…&PayerID=…; remember that before the URL is cleaned.
+  const [fromPayPal] = useState(() =>
+    new URLSearchParams(window.location.search).has("token")
+  );
+  const cleanId = orderId.startsWith(":") ? orderId.slice(1) : orderId;
+
   useEffect(() => {
-    let cleanId = orderId.startsWith(":") ? orderId.slice(1) : orderId;
     const url = new URL(window.location.href);
     if (url.searchParams.has("token") || url.searchParams.has("PayerID")) {
       window.history.replaceState({}, document.title, `/order-confirmation/${cleanId}`);
     }
-  }, [orderId]);
+  }, [cleanId]);
 
   const fetchOrder = useCallback(async () => {
     try {
       dispatch(showLoader());
-
-      const delay = new Promise((resolve) => setTimeout(resolve, 10000));
-
-      const resPromise = axiosInstance.get(`/orders/${orderId}`);
-
-      const [res] = await Promise.all([resPromise, delay]);
-
+      // After PayPal, give the webhook time to mark the order as paid.
+      if (fromPayPal) await new Promise((resolve) => setTimeout(resolve, 10000));
+      const res = await axiosInstance.get(`/orders/${cleanId}`);
       setOrder(res.data);
     } catch (err) {
       setAlert({ type: "error", message: "Failed to load order details." });
     } finally {
       dispatch(hideLoader());
-      const delay = new Promise((resolve) => setTimeout(resolve, 1000));
-
-      const resPromise = axiosInstance.get(`/orders/${orderId}`);
-      const [res] = await Promise.all([resPromise, delay]);
-
-      setOrder(res.data);
     }
-  }, [orderId, dispatch]);
+  }, [cleanId, fromPayPal, dispatch]);
 
   useEffect(() => {
     fetchOrder();
@@ -55,7 +50,7 @@ const OrderConfirmation = () => {
   if (!order) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 flex justify-center items-center min-h-screen">
-        <Spinner />
+        {alert ? <Alert type={alert.type} message={alert.message} /> : <Spinner />}
       </div>
     );
   }
@@ -97,7 +92,7 @@ const OrderConfirmation = () => {
                 order.totalOrderPrice - order.shippingPrice
               ).toFixed(2)}`}
               shipping={`$${Number(order.shippingPrice).toFixed(2)}`}
-              discount="-$10.00"
+              discount="$0.00"
               total={`$${Number(order.totalOrderPrice).toFixed(2)}`}
               paymentMethod={order.paymentMethodType}
               isPaid={order.isPaid}

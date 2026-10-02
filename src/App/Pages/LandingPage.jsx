@@ -31,7 +31,7 @@ export default function LandingPage() {
     {
       name: "Bedroom",
       image:
-        "./Images/LandingBage/Categories/Bedroom.jpg",
+        "./Images/LandingBage/Categories/BedRoom.jpg",
     },
     {
       name: "Office",

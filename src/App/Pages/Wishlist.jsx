@@ -26,6 +26,11 @@ function Wishlist() {
         });
         dispatch(setFavorites(res.data.data.items));
       } catch (err) {
+        // The API answers 404 until the user saves their first item.
+        if (err.response?.status === 404) {
+          dispatch(setFavorites([]));
+          return;
+        }
         console.error("❌ Error fetching wishlist:", err);
         setAlertState({
           show: true,

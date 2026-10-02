@@ -48,27 +48,22 @@ const router = createBrowserRouter(
       }
     >
       <Route index element={<LandingPage />} />
-      <Route path="home" element={<Home />} />
-      <Route path="checkout" element={<Checkout />} />
-      <Route
-        path="order-confirmation/:orderId"
-        element={<OrderConfirmation />}
-      />
-      <Route path="payments/cancel" element={<PaymentCancel />} />
       <Route path="register" element={<Register />} />
       <Route path="login" element={<Login />} />
-      <Route element={<ProtectRoute />}></Route>
-      <Route path="home" element={<Home />} />
-      <Route path="checkout" element={<Checkout />} />
-      <Route
-        path="order-confirmation/:orderId"
-        element={<OrderConfirmation />}
-      />
       <Route path="payments/cancel" element={<PaymentCancel />} />
-      <Route path="cart" element={<Cart />} />
-      <Route path="wishlist" element={<Wishlist />} />
-      <Route path="orders" element={<Orders />} />
-      <Route path="products/:id" element={<ProductDetails />} />
+      {/* The API requires a session for these, so send guests to /login first. */}
+      <Route element={<ProtectRoute />}>
+        <Route path="home" element={<Home />} />
+        <Route path="products/:id" element={<ProductDetails />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="wishlist" element={<Wishlist />} />
+        <Route path="orders" element={<Orders />} />
+        <Route path="checkout" element={<Checkout />} />
+        <Route
+          path="order-confirmation/:orderId"
+          element={<OrderConfirmation />}
+        />
+      </Route>
       <Route element={<AdminRoute />}>
       <Route path="dashboard" element={<DashboardLayout />}>
         {/* Dashboard Pages */}

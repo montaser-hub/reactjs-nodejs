@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import { ProtectRoute } from "../../services/authService.jsx";
 import { useNavigate, Outlet } from "react-router-dom";
 import { showLoader, hideLoader } from "../../ReduxToolkit/Store";
-import { useDispatch, useSelector } from "react-redux";
-import Loader from "../SharedElements/spinner";
+import { useDispatch } from "react-redux";
 
 export default function ProtectedRoute() {
   const [authenticated, setAuthenticated] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isLoading = useSelector((state) => state.loader.isLoading);
 
   useEffect(() => {
     const verifyUser = async () => {
@@ -33,7 +31,8 @@ export default function ProtectedRoute() {
     verifyUser();
   }, [dispatch, navigate]);
 
-  if (isLoading) return <Loader />;
-
+  // Only wait for this route's own check: pages below also toggle the global
+  // loader, and unmounting them on every request would re-run their effects forever.
+  // App renders the global <Loader /> meanwhile.
   return authenticated ? <Outlet /> : null;
 }

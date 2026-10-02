@@ -166,7 +166,7 @@ export default function Home() {
         </div>
 
         {/* Products Grid */}
-        <section className="flex-1">
+        <section className="flex-1 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {paginatedProducts.length > 0 ? (
               paginatedProducts.map((product, index) => (
