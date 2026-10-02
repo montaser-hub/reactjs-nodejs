@@ -1,185 +1,106 @@
-# 🛒 ReactJS-NodeJS E-Commerce App
+# Woody — Furniture Store (React front end)
 
-This is a modern full-stack e-commerce application built with **ReactJS**, **Redux Toolkit**, **React Router v7**, and **Tailwind CSS** on the frontend. The backend (Node.js + Express + MongoDB/PostgreSQL) will be integrated as the project evolves.
+A furniture shop built by a team of five at ITI (Information Technology Institute): customers browse
+and filter the catalogue, keep a wishlist, manage a cart and place orders, and admins manage products,
+categories and orders from a dashboard. The UI works in English and Arabic (RTL) and in light and dark mode.
 
----
+This repo is the React front end. The REST API it talks to lives in
+[E-Commerce_NodeJs_Project](https://github.com/montaser-hub/E-Commerce_NodeJs_Project).
 
-## 📦 Tech Stack
+![Product catalogue with category filters](docs/screenshots/shop.webp)
 
-### ✅ Frontend
-- **React 19**
-- **Redux Toolkit**
-- **React Router v7**
-- **Tailwind CSS v4**
-- **PostCSS**
-- **Jest + Testing Library (React, DOM, User Event)**
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/landing.webp) | ![Product details](docs/screenshots/product.webp) |
+| ![Cart and order summary](docs/screenshots/cart.webp) | ![Order history](docs/screenshots/orders.webp) |
+| ![Admin: manage products](docs/screenshots/admin-products.webp) | ![Admin: manage orders](docs/screenshots/admin-orders.webp) |
 
-### 🚧 Backend
-> (Node.js + Express + Database)_
+## Features
 
---- Check : https://github.com/montaser-hub/ITI_NodeJs_Project
+- **Catalogue**: paginated product grid with category filters, search and a product details page.
+- **Accounts**: register and sign in; the session is an httpOnly JWT cookie set by the API.
+- **Cart and checkout**: quantities, order summary, cash on delivery or PayPal (sandbox).
+- **Orders**: order history with status, cancel a pending order.
+- **Wishlist**: save products and move them to the cart.
+- **Admin dashboard**: create, edit and delete products and categories; mark orders delivered or cancel them.
+- **English / Arabic** with right-to-left layout, and a **dark mode** toggle.
 
-## 🧱 Project Structure
+The dashboard's headline figures and the Analytics page are static placeholders; the Manage pages use live data.
 
-```bash
-reactjs-nodejs/
-│
-├── public/                 # Static files
-├── src/
-│   ├── app/                # Redux store setup
-│   ├── components/         # Reusable components (Navbar, Footer, etc.)
-│   ├── features/           # Redux slices (e.g., cart, products)
-│   ├── pages/              # Route pages (Home, Product, Cart, etc.)
-│   ├── routes/             # Route definitions (React Router)
-│   ├── styles/             # Tailwind or custom styles
-│   ├── App.jsx             # Main app component
-│   └── index.js            # Entry point
-├── tailwind.config.js
-├── postcss.config.js
-├── package.json
-└── README.md
-````
+## Tech stack
 
----
+React 19 · React Router 7 · Redux Toolkit · Axios · Tailwind CSS 3 · Create React App
 
-## 🚀 Getting Started
+## Running locally
 
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/montaser-hub/reactjs-nodejs.git
-cd reactjs-nodejs-ecommerce
-```
-
-### 2. Install dependencies
+You need the API running first; see the
+[API README](https://github.com/montaser-hub/E-Commerce_NodeJs_Project#running-locally). It seeds a demo
+catalogue and the accounts below.
 
 ```bash
 npm install
+# Point the app at the API (defaults to http://localhost:3000):
+echo "REACT_APP_API_BASE_URL=http://localhost:3000" > .env
+PORT=3001 npm start
 ```
 
-### 3. Start development server
+Open http://localhost:3001. The API allows requests from ports 3001, 3002 and 5000, plus the origin set in its
+`FRONTEND` variable.
 
-```bash
-npm start
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@shop.test` | `Admin1234!` |
+| Customer | `sara@shop.test` | `Customer1234!` |
+
+These are local demo accounts created by the seed script.
+
+## Project structure
+
+```
+src/
+├── App.js                 Routes, including the protected and admin-only groups
+├── App/
+│   ├── Auth/              ProtectedRoute and AdminRoute (ask the API who is signed in)
+│   ├── AxiosInstance/     Axios client: base URL, cookies, global loader
+│   ├── Components/        Header, product cards, dashboard tables and forms
+│   ├── Layout/            Store and dashboard layouts
+│   ├── Pages/             Store pages and Admin/ pages
+│   └── SharedElements/    Buttons, inputs, modals, alerts, dropdowns
+├── Locals/                English and Arabic strings
+└── ReduxToolkit/          Store: cart, wishlist, theme, language, search, loader
 ```
 
-Open your browser at [http://localhost:3000](http://localhost:3000)
+## Team
 
----
+| Member | Main areas |
+|---|---|
+| [Montaser Ismail](https://github.com/montaser-hub) | Header and navigation, product listing and details, landing page, Redux store, route guards, wishlist; API: auth and users, filtering and pagination, wishlist |
+| [Tarek Hamdy](https://github.com/tarekhamdy99) | Footer, product and wishlist cards, dashboard layout, translations; API: cart |
+| [Anas Ali](https://github.com/anas-dev000) | Cart, checkout and order pages; API: orders and PayPal payments |
+| [Mohamed Turki](https://github.com/MohamedTurki7) | Login and register forms, admin product, category and order management; API: categories |
+| [Hager Ramadan](https://github.com/hageramadan) | API: products |
 
-## 🎨 Tailwind CSS Setup
+## Fixes after the course
 
-Tailwind is preconfigured with PostCSS. You can start using utility classes directly in your components.
+Done when preparing the project for this portfolio, with the API's fixes listed in its README:
 
-```html
-<div className="bg-blue-500 text-white p-4 rounded">
-  Welcome to the shop!
-</div>
-```
+- Customer pages were not actually protected: the `ProtectRoute` element wrapped no routes, and several routes
+  were declared twice. Cart, wishlist, orders, checkout, home and product details now sit behind it.
+- Pressing Enter on the login form did nothing (the button was not a submit button).
+- The register button could be clicked again while a signup was in flight.
+- Product cards had a fixed width and spilled out of the grid on wide screens.
+- The landing page's Bedroom image path had the wrong case and failed to load on Linux hosts.
+- An empty wishlist showed a "Failed to load wishlist" error instead of the empty state.
+- Hardcoded development tokens were removed from the code before the course ended; the ones still in the
+  git history expired in October 2025 and cannot be used.
+- The order confirmation page always waited 10 seconds and loaded the order twice; cash orders now show at once
+  (the wait is kept only after a PayPal redirect). It also showed a "-$10.00" discount that was never applied.
+- The route guards unmounted the page under them whenever any request was in flight, which put pages that show
+  the loader on mount (order confirmation) into a reload loop once they were protected.
+- Removed the unused Create React App placeholder test, which failed.
 
----
+## Known gaps
 
-## 🔁 Routing (React Router v7+)
-
-Routes are managed using `react-router-dom` v7:
-
-```jsx
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
-import Product from "./pages/Product";
-
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/product/:id" element={<Product />} />
-      </Routes>
-    </BrowserRouter>
-  );
-}
-```
-
----
-
-## 🧠 State Management (Redux Toolkit)
-
-Redux store is set up using `@reduxjs/toolkit`.
-
-```js
-// src/app/store.js
-import { configureStore } from '@reduxjs/toolkit';
-import cartReducer from '../features/cart/cartSlice';
-
-export const store = configureStore({
-  reducer: {
-    cart: cartReducer,
-  },
-});
-```
-
-Then wrap your app with `<Provider>`:
-
-```jsx
-import { Provider } from 'react-redux';
-import { store } from './app/store';
-
-<Provider store={store}>
-  <App />
-</Provider>
-```
-
----
-
-## 🧪 Testing
-
-Includes support for:
-
-* `@testing-library/react`
-* `@testing-library/jest-dom`
-* `@testing-library/user-event`
-
-Run tests with:
-
-```bash
-npm test
-```
-
----
-
-## 📦 Build for Production
-
-```bash
-npm run build
-```
-
----
-
-## 🛠️ Planned Features
-
-* [ ] ✅ Product listing & filtering
-* [ ] 🛒 Shopping cart with Redux
-* [ ] 🔐 User authentication (JWT + Backend)
-* [ ] 🧾 Order history
-* [ ] 🖼️ Admin dashboard
-* [ ] 🌍 Internationalization (i18n)
-* [ ] 📦 Backend (NodeJS + Express + Database)
-
----
-
-## 📁 License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-## 🙋‍♂️ Contribution
-
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
-
----
-
-## 📬 Contact
-
-For inquiries or support, contact us: [montaserismail20@gmail.com, mohamed.turki111@gmail.com, anas.dev000@gmail.com, tarekhamdy7469@gmail.com]
-```
+- PayPal card payment needs sandbox credentials and was not re-tested: the `PaymentSuccess` page is not routed,
+  and the cancel call has no matching API route. Cash on delivery works end to end.
+- The cart badge keeps its old count after an order is placed, until the page reloads.
